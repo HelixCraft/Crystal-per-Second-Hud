@@ -22,6 +22,10 @@ A modern Fabric mod that displays End Crystals destroyed per second (CPS) as an 
 2. Join a world — the HUD appears in the top-right corner by default
 3. Press **H** to open the editor, then drag the HUD or click the gear icon (⚛) to configure options
 
+### Crystal Optimizer Compatibility
+
+This mod is compatible with most crystal optimizer mods (Marlow's Crystal Optimizer, Walksy Crystal Optimizer, CrystalAccelerator, G1ax Tweak Mode). It counts crystal destructions via `Player.attack()` — as long as the optimizer does not bypass that method, CPS displays correctly. Known limitation: **G1ax Crystal Optimizer (Default Mode)** bypasses vanilla attack paths and may result in lower CPS readings.
+
 ### Editor Options
 
 | Option | Description |

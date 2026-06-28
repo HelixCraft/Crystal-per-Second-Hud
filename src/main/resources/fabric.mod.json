@@ -17,6 +17,9 @@
 	"entrypoints": {
 		"client": [
 			"com.helixcraft.cpsh.CrystalPerSecondHUD"
+		],
+		"modmenu": [
+			"com.helixcraft.cpsh.ModMenuIntegration"
 		]
 	},
 	"mixins": [
@@ -27,5 +30,8 @@
 		"minecraft": "~${minecraft_version}",
 		"java": "${java_version}",
 		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
 	}
 }

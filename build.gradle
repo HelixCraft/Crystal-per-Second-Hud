@@ -38,7 +38,9 @@ version = "${property('mod_version')}+mc${sc.current.version}"
 group = property('maven_group') as String
 base.archivesName = 'crystal-per-second-hud'
 
-repositories {}
+repositories {
+    maven { name = "Terraformers"; url = "https://maven.terraformersmc.com/" }
+}
 
 sourceSets {
     main {
@@ -70,6 +72,12 @@ dependencies {
         mappings "net.fabricmc:yarn:${property('deps.yarn_mappings')}:v2"
         modImplementation "net.fabricmc:fabric-loader:${loaderDep}"
         modImplementation "net.fabricmc.fabric-api:fabric-api:${apiDep}"
+    }
+
+    if (sc.current.parsed >= "26.1") {
+        compileOnly "com.terraformersmc:modmenu:${property('deps.modmenu')}"
+    } else {
+        modCompileOnly "com.terraformersmc:modmenu:${property('deps.modmenu')}"
     }
 }
 
@@ -112,5 +120,5 @@ publishing {
             from components.java
         }
     }
-    repositories {}
 }
+
