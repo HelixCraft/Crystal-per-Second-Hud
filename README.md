@@ -1,62 +1,79 @@
 # Crystal per Second HUD
 
-A modern Fabric mod that displays End Crystals destroyed per second (CPS) as an in-game HUD overlay. Supports Minecraft **1.21 – 1.21.11** and **26.1** via Stonecutter multi-version builds.
+[](https://www.oracle.com/java/technologies/downloads/#java21)
+[](https://modrinth.com/mod/crystal-per-second-hud)
+
+<a href="https://modrinth.com/mod/fabric-api">
+  <img src="https://cdn.modrinth.com/data/cached_images/cf4bfd9c2896b8f63cd7db479ceccc0578610b21.webp" width="200" alt="Fabric API auf Modrinth">
+</a>
+
+A modern Fabric mod that displays End Crystals destroyed per second (CPS) as an in-game HUD overlay, with full multi-version support via Stonecutter.
+
+> **Editor Keybind: `H`**
+
+## Use Cases
+
+- **Crystal PvP Practice**: Track your real-time crystal destruction speed while training
+- **Performance Benchmarking**: Compare CPS output across different crystal optimizer mods
 
 ## Features
 
-- **CPS Tracker** — Tracks End Crystal destructions in real-time
-- **Instant & Smoothed Modes** — Switch between reactive (last 3 intervals averaged) and window-based (count over 1s) CPS calculation
-- **Editable HUD** — Drag, resize, and reposition the HUD in-game via the editor screen (press **H**)
-- **Configurable** — Toggle background, borders, text shadow, CPS label, green highlight, and smoothing from the editor popup
-- **Persistent Settings** — All preferences saved to `config/crystal-per-second-hud.json`
+### CPS Tracker
 
-## Requirements
+Tracks End Crystal destructions in real-time and displays them directly on your screen:
 
-- Minecraft 1.21 – 1.21.11 or 26.1
-- Fabric Loader ≥0.19.3
-- Fabric API
+- **Instant Mode**: Reactive calculation, averaged over the last 3 intervals
+- **Smoothed Mode**: Window-based calculation, counted over a rolling 1-second window
+- **Live Updates**: HUD value updates continuously as you play, no manual refresh needed
 
-## Usage
+### Editable HUD
 
-1. Install the mod in your `mods` folder along with Fabric API
-2. Join a world — the HUD appears in the top-right corner by default
-3. Press **H** to open the editor, then drag the HUD or click the gear icon (⚛) to configure options
+Full in-game control over how the HUD looks and where it sits:
+
+- **Drag & Resize**: Reposition and resize the HUD directly in the editor screen
+- **Editor Popup**: Quick-access gear icon (⚛) for toggling display options
+
+### Display Customization
+
+Fine-tune the HUD to fit your setup:
+
+- **Background**: Toggle the dark background box
+- **Borders**: Toggle the white border around the HUD
+- **Text Shadow**: Toggle text shadow rendering
+- **"CPS" Label**: Show or hide the "CPS" label suffix
+- **Green When Active**: Color the text green whenever CPS > 0
+- **Smooth CPS**: Switch between instant and window-based calculation
 
 ### Crystal Optimizer Compatibility
 
-This mod is compatible with most crystal optimizer mods (Marlow's Crystal Optimizer, Walksy Crystal Optimizer, CrystalAccelerator, G1ax Tweak Mode). It counts crystal destructions via `Player.attack()` — as long as the optimizer does not bypass that method, CPS displays correctly. Known limitation: **G1ax Crystal Optimizer (Default Mode)** bypasses vanilla attack paths and may result in lower CPS readings.
+Counts crystal destructions via `Player.attack()`, so it works correctly alongside most crystal optimizer mods:
 
-### Editor Options
+- Marlow's Crystal Optimizer
+- Walksy Crystal Optimizer
+- CrystalAccelerator
+- G1ax Tweak Mode
 
-| Option | Description |
-|---|---|
-| Background | Toggle dark background box |
-| Borders | Toggle white border around the HUD |
-| Text Shadow | Toggle text shadow rendering |
-| Show "CPS" | Show/hide the "CPS" label suffix |
-| Green When Active | Color text green when CPS > 0 |
-| Smooth CPS | Switch to window-based CPS (count over 1s) |
+**Known limitation**: G1ax Crystal Optimizer (Default Mode) bypasses vanilla attack paths and may result in lower CPS readings.
 
-## Building
+## Installation
 
-```bash
-./gradlew build
-```
+### Requirements
 
-Builds for all supported versions. Output jars are in each version's `build/libs/` directory.
+- Minecraft 1.21 – 1.21.11 or 26.1
+- Fabric Loader 0.19.3+
+- FabricAPI
 
-To build for a specific version:
+### Download
 
-```bash
-./gradlew :1.21.4:build
-```
+Download the mod from Modrinth and place the `.jar` file into your `.minecraft/mods` folder.
 
-## Development
-
-This project uses [Stonecutter](https://github.com/kikugie/stonecutter) for multi-version support. Version-conditional code is handled via Stonecutter preprocessor comments (`//? if`, `//? else`).
-
-Active development version: `1.21.4`
+[**Download on Modrinth**](https://modrinth.com/mod/crystal-per-second-hud)
 
 ## License
 
 CC0 1.0 Universal — feel free to use, modify, and distribute.
+
+## Credits
+
+- Fabric API Team
+- Minecraft Modding Community
