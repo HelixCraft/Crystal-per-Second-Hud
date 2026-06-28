@@ -2,30 +2,43 @@ package com.helixcraft.cpsh;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import net.minecraft.client.MinecraftClient;
+
+//? if >=26.1 {
+import net.minecraft.client.Minecraft;
+//?} else {
+/*import net.minecraft.client.MinecraftClient;
+*///?}
+
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 
 public class HUDConfig {
+    //? if >=26.1 {
     private static final File CONFIG_FILE = new File(
+        Minecraft.getInstance().runDirectory,
+        "config/crystal-per-second-hud.json"
+    );
+    //?} else {
+    /*private static final File CONFIG_FILE = new File(
         MinecraftClient.getInstance().runDirectory,
         "config/crystal-per-second-hud.json"
     );
+    *///?}
 
     private static final Gson GSON = new Gson();
 
-    // Default values
     private float x = 0.95f;
     private float y = 0.5f;
     private float scale = 1.0f;
     private boolean visible = true;
-    private boolean background = true;
-    private boolean borders = true;
-    private boolean textShadow = true;
+    private boolean background = false;
+    private boolean borders = false;
+    private boolean textShadow = false;
     private boolean showCpsLabel = true;
-    private boolean greenWhenActive = true;
+    private boolean greenWhenActive = false;
+    private boolean smoothedCps = false;
 
     public static HUDConfig load() {
         HUDConfig config = new HUDConfig();
@@ -43,6 +56,7 @@ public class HUDConfig {
                     config.textShadow = !json.has("textShadow") || json.get("textShadow").getAsBoolean();
                     config.showCpsLabel = !json.has("showCpsLabel") || json.get("showCpsLabel").getAsBoolean();
                     config.greenWhenActive = !json.has("greenWhenActive") || json.get("greenWhenActive").getAsBoolean();
+                    config.smoothedCps = json.has("smoothedCps") && json.get("smoothedCps").getAsBoolean();
                 }
             } catch (IOException e) {
                 CrystalPerSecondHUD.LOGGER.error("Failed to load config", e);
@@ -63,6 +77,7 @@ public class HUDConfig {
         json.addProperty("textShadow", textShadow);
         json.addProperty("showCpsLabel", showCpsLabel);
         json.addProperty("greenWhenActive", greenWhenActive);
+        json.addProperty("smoothedCps", smoothedCps);
 
         try {
             CONFIG_FILE.getParentFile().mkdirs();
@@ -74,7 +89,6 @@ public class HUDConfig {
         }
     }
 
-    // Getters and Setters
     public float getX() { return x; }
     public void setX(float x) { this.x = x; }
 
@@ -101,4 +115,7 @@ public class HUDConfig {
 
     public boolean greenWhenActive() { return greenWhenActive; }
     public void setGreenWhenActive(boolean green) { this.greenWhenActive = green; }
+
+    public boolean isSmoothedCps() { return smoothedCps; }
+    public void setSmoothedCps(boolean v) { this.smoothedCps = v; }
 }

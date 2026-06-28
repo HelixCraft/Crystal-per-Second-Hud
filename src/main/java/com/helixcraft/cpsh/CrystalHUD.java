@@ -1,8 +1,26 @@
 package com.helixcraft.cpsh;
 
-import net.minecraft.client.MinecraftClient;
+//? if >=26.1 {
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+//?} else {
+/*import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+*///?}
+
+//? if <26.1 {
 import net.minecraft.client.render.RenderTickCounter;
+//?}
+
+//? if >=26.1 {
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
+import org.joml.Matrix4fStack;
+//?} else {
+/*import net.minecraft.client.font.TextRenderer;
+import net.minecraft.text.Text;
+import net.minecraft.client.util.math.MatrixStack;
+*///?}
 
 public class CrystalHUD {
     public static final float MIN_SCALE = 0.5f;
@@ -18,26 +36,50 @@ public class CrystalHUD {
         this.counter = counter;
     }
 
-    public void render(DrawContext drawContext, RenderTickCounter tickCounter) {
+    //? if >=26.1 {
+    public void render(GuiGraphics drawContext, float tickCounter) {
+    //?} elif >=1.21 {
+    /*public void render(DrawContext drawContext, RenderTickCounter tickCounter) {
+    *///?} else {
+    /*public void render(DrawContext drawContext, float tickCounter) {
+    *///?}
         if (CrystalPerSecondHUD.getConfig() == null) return;
 
-        MinecraftClient client = MinecraftClient.getInstance();
+        //? if >=26.1 {
+        Minecraft client = Minecraft.getInstance();
+        //?} else {
+        /*MinecraftClient client = MinecraftClient.getInstance();
+        *///?}
         if (client == null || client.getWindow() == null) return;
 
         renderHud(drawContext, client, counter.getCurrentCount(), false, CrystalPerSecondHUD.getConfig(), false);
     }
 
-    public void renderHud(DrawContext drawContext, MinecraftClient client, int cps, boolean editorMode, HUDConfig config, boolean transforming) {
-        int screenWidth = client.getWindow().getScaledWidth();
+    //? if >=26.1 {
+    public void renderHud(GuiGraphics drawContext, Minecraft client, int cps, boolean editorMode, HUDConfig config, boolean transforming) {
+    //?} else {
+    /*public void renderHud(DrawContext drawContext, MinecraftClient client, int cps, boolean editorMode, HUDConfig config, boolean transforming) {
+    *///?}
+        //? if >=26.1 {
+        int screenWidth = client.getWindow().getGuiScaledWidth();
+        int screenHeight = client.getWindow().getGuiScaledHeight();
+        //?} else {
+        /*int screenWidth = client.getWindow().getScaledWidth();
         int screenHeight = client.getWindow().getScaledHeight();
+        *///?}
 
         int posX = (int) (x * screenWidth);
         int posY = (int) (y * screenHeight);
 
         String displayText = config.showCpsLabel() ? cps + " CPS" : String.valueOf(cps);
 
-        int textWidth = client.textRenderer.getWidth(displayText);
+        //? if >=26.1 {
+        int textWidth = client.font.width(displayText);
+        int textHeight = client.font.lineHeight;
+        //?} else {
+        /*int textWidth = client.textRenderer.getWidth(displayText);
         int textHeight = client.textRenderer.fontHeight;
+        *///?}
 
         int boxWidth = (int) ((textWidth + 16) * scale);
         int boxHeight = (int) ((textHeight + 8) * scale);
@@ -56,13 +98,31 @@ public class CrystalHUD {
             drawContext.fill(renderX + boxWidth, renderY, renderX + boxWidth + 1, renderY + boxHeight, 0xFFFFFFFF);
         }
 
-        var matrices = drawContext.getMatrices();
+        //? if >=26.1 {
+        var pose = drawContext.pose();
+        pose.pushPose();
+        pose.translate(renderX, renderY, 0);
+        pose.scale(scale, scale, 1.0f);
+        int textColor = config.greenWhenActive() && cps > 0 ? 0x00FF00 : 0xFFFFFFFF;
+        drawContext.drawString(client.font, Component.literal(displayText), 4, 4, textColor, config.hasTextShadow());
+        pose.popPose();
+        //?} elif >=1.21.6 {
+        /*var matrices = drawContext.getMatrices();
+        matrices.pushMatrix();
+        matrices.translate(renderX, renderY);
+        matrices.scale(scale, scale);
+        int textColor = config.greenWhenActive() && cps > 0 ? 0x00FF00 : 0xFFFFFFFF;
+        drawContext.drawText(client.textRenderer, displayText, 4, 4, textColor, config.hasTextShadow());
+        matrices.popMatrix();
+        *///?} else {
+        /*var matrices = drawContext.getMatrices();
         matrices.push();
         matrices.translate(renderX, renderY, 0);
         matrices.scale(scale, scale, 1.0f);
         int textColor = config.greenWhenActive() && cps > 0 ? 0x00FF00 : 0xFFFFFFFF;
         drawContext.drawText(client.textRenderer, displayText, 4, 4, textColor, config.hasTextShadow());
         matrices.pop();
+        *///?}
 
         if (editorMode) {
             if (transforming) {

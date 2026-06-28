@@ -14,7 +14,7 @@ public class CrystalPerSecondHUD implements ClientModInitializer {
     private static CrystalHUD hud;
     private static HUDConfig config;
 
-    private static long lastUpdate = 0;
+    private static int tickCounter = 0;
 
     @Override
     public void onInitializeClient() {
@@ -23,6 +23,7 @@ public class CrystalPerSecondHUD implements ClientModInitializer {
         config = HUDConfig.load();
 
         counter = new CrystalCounter();
+        counter.setUseSmoothed(config.isSmoothedCps());
         hud = new CrystalHUD(counter);
 
         hud.setX(config.getX());
@@ -31,22 +32,27 @@ public class CrystalPerSecondHUD implements ClientModInitializer {
 
         new HUDKeyBinding().onInitializeClient();
 
-        ClientTickEvents.END_WORLD_TICK.register(clientLevel -> {
+        //? if >=26.1 {
+        ClientTickEvents.END_LEVEL_TICK.register(clientLevel -> {
+        //?} else {
+        /*ClientTickEvents.END_WORLD_TICK.register(clientLevel -> {
+        *///?}
             if (clientLevel == null) {
                 counter.reset();
                 return;
             }
 
-            long now = System.currentTimeMillis();
-            if (now - lastUpdate >= CrystalCounter.UPDATE_INTERVAL_MS) {
-                counter.update();
-                lastUpdate = now;
-            }
-
-            if (now % 5000 < CrystalCounter.UPDATE_INTERVAL_MS) {
+            counter.update();
+            tickCounter++;
+            if (tickCounter >= 100) {
                 saveConfig();
+                tickCounter = 0;
             }
+        //? if >=26.1 {
         });
+        //?} else {
+        /*});
+        *///?}
 
         LOGGER.info("Crystal Per Second HUD initialized successfully");
     }

@@ -1,69 +1,116 @@
 package com.helixcraft.cpsh;
 
 import java.util.concurrent.ConcurrentLinkedDeque;
-import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Crystal counter using a time-window approach.
- * Stores timestamps of crystal destructions and calculates count per second.
- */
 public class CrystalCounter {
-    // Time window in milliseconds (1 second)
-    private static final long TIME_WINDOW_MS = 1000L;
-    // Update interval in milliseconds (0.1 second)
-    public static final long UPDATE_INTERVAL_MS = 100L;
-    
-    // Thread-safe deque to store timestamps
+    public static final long RESET_TIMEOUT_MS = 500L;
+    public static final long SMOOTHED_WINDOW_MS = 1000L;
+    private static final int MAX_SAMPLES = 3;
+    private static final long MIN_INTERVAL_MS = 50L;
+    private static final int MAX_CPS = 20;
+
     private final ConcurrentLinkedDeque<Long> timestamps = new ConcurrentLinkedDeque<>();
-    
-    // Current count for display (updated every 100ms)
-    private final AtomicInteger currentCount = new AtomicInteger(0);
-    
-    /**
-     * Record a crystal destruction event at the current time.
-     */
+
+    private final double[] lastCpsValues = new double[MAX_SAMPLES];
+    private int sampleCount = 0;
+    private int sampleIndex = 0;
+    private long lastBreakTime = 0;
+    private boolean hasFirstBreak = false;
+
+    private int currentDisplayCps = 0;
+    private boolean useSmoothed = false;
+
+    public void setUseSmoothed(boolean smoothed) {
+        this.useSmoothed = smoothed;
+        if (smoothed) {
+            currentDisplayCps = timestamps.size();
+        } else {
+            updateInstantDisplayCps();
+        }
+    }
+
     public void recordCrystalDestroyed() {
         long now = System.currentTimeMillis();
         timestamps.add(now);
-        // Clean old entries immediately for accuracy
-        cleanOldTimestamps(now);
+
+        if (!hasFirstBreak) {
+            hasFirstBreak = true;
+            lastBreakTime = now;
+        } else {
+            long interval = now - lastBreakTime;
+            lastBreakTime = now;
+
+            if (interval > RESET_TIMEOUT_MS) {
+                sampleCount = 0;
+                sampleIndex = 0;
+            } else {
+                interval = Math.max(interval, MIN_INTERVAL_MS);
+                double cps = Math.min(1000.0 / interval, MAX_CPS);
+                lastCpsValues[sampleIndex] = cps;
+                sampleIndex = (sampleIndex + 1) % MAX_SAMPLES;
+                if (sampleCount < MAX_SAMPLES) {
+                    sampleCount++;
+                }
+            }
+        }
+
+        updateDisplayCps();
     }
-    
-    /**
-     * Update the current count by removing old timestamps and counting remaining.
-     * Should be called every 100ms.
-     * @return current crystals per second
-     */
+
     public int update() {
         long now = System.currentTimeMillis();
         cleanOldTimestamps(now);
-        int count = timestamps.size();
-        currentCount.set(count);
-        return count;
+
+        if (useSmoothed) {
+            currentDisplayCps = timestamps.size();
+        } else {
+            if (hasFirstBreak && now - lastBreakTime > RESET_TIMEOUT_MS) {
+                reset();
+            }
+        }
+        return currentDisplayCps;
     }
-    
-    /**
-     * Get current count without updating.
-     */
+
     public int getCurrentCount() {
-        return currentCount.get();
+        return currentDisplayCps;
     }
-    
-    /**
-     * Remove timestamps outside the 1-second window.
-     */
+
+    private void updateDisplayCps() {
+        if (useSmoothed) {
+            currentDisplayCps = timestamps.size();
+        } else {
+            updateInstantDisplayCps();
+        }
+    }
+
+    private void updateInstantDisplayCps() {
+        if (sampleCount == 0) {
+            currentDisplayCps = hasFirstBreak ? 1 : 0;
+        } else if (sampleCount == 1) {
+            int idx = sampleIndex == 0 ? MAX_SAMPLES - 1 : sampleIndex - 1;
+            currentDisplayCps = (int) Math.round(lastCpsValues[idx]);
+        } else {
+            double sum = 0;
+            for (int i = 0; i < sampleCount; i++) {
+                sum += lastCpsValues[i];
+            }
+            currentDisplayCps = (int) Math.round(sum / sampleCount);
+        }
+    }
+
     private void cleanOldTimestamps(long now) {
         Long first;
-        while ((first = timestamps.peekFirst()) != null && now - first > TIME_WINDOW_MS) {
+        while ((first = timestamps.peekFirst()) != null && now - first > SMOOTHED_WINDOW_MS) {
             timestamps.removeFirst();
         }
     }
-    
-    /**
-     * Reset counter (e.g., on world change).
-     */
+
     public void reset() {
         timestamps.clear();
-        currentCount.set(0);
+        sampleCount = 0;
+        sampleIndex = 0;
+        hasFirstBreak = false;
+        lastBreakTime = 0;
+        currentDisplayCps = 0;
     }
 }
