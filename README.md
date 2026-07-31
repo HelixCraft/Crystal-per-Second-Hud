@@ -71,9 +71,4 @@ Download the mod from Modrinth and place the `.jar` file into your `.minecraft/m
 
 ## License
 
-CC0 1.0 Universal — feel free to use, modify, and distribute.
-
-## Credits
-
-- Fabric API Team
-- Minecraft Modding Community
+This project is licensed under the [GNU General Public License v3.0](LICENSE).
